@@ -20,5 +20,10 @@
   "bugs": {
     "url": "https://github.com/Darklogz/dado/issues"
   },
-  "homepage": "https://github.com/Darklogz/dado#readme"
+  "homepage": "https://github.com/Darklogz/dado#readme",
+  "dependencies": {
+    "qrcode-terminal": "^0.12.0",
+    "rpg-dice-roller": "^5.0.0",
+    "whatsapp-web.js": "^1.34.6"
+  }
 }
