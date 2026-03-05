@@ -1,0 +1,24 @@
+{
+  "name": "dnd",
+  "version": "1.0.0",
+  "description": "Tirador de dados para dnd",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Darklogz/dado.git"
+  },
+  "keywords": [
+    "dado",
+    "dnd",
+    "whatsapp"
+  ],
+  "author": "Leonardo",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Darklogz/dado/issues"
+  },
+  "homepage": "https://github.com/Darklogz/dado#readme"
+}
