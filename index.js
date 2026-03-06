@@ -47,6 +47,16 @@ Resultado final: ${final}`
 
             return;
         }
+        //cosas graciosas
+        if (command.startsWith("clocla")){
+        message.reply(`cool`);
+        return;
+        }
+        if (command.startsWith("hola")){
+        message.reply(`Hola como estás?`);
+        return;
+        }
+            
 
         // desventaja
         if (command.endsWith("dsv")) {
