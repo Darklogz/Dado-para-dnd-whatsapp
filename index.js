@@ -1,103 +1,115 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
-const { DiceRoll } = require('rpg-dice-roller');
 
 const client = new Client({
     authStrategy: new LocalAuth()
 });
 
 client.on('qr', (qr) => {
+    console.log("QR generado. Escanéalo:");
     qrcode.generate(qr, { small: true });
 });
 
 client.on('ready', () => {
-    console.log('Bot listo');
+    console.log("Bot listo");
 });
+
+client.on('authenticated', () => {
+    console.log("Autenticado correctamente");
+});
+
+client.on('auth_failure', msg => {
+    console.error("Fallo de autenticación:", msg);
+});
+
+client.on('disconnected', reason => {
+    console.log("Bot desconectado:", reason);
+});
+
+function rollDice(count, sides) {
+    let results = [];
+    for (let i = 0; i < count; i++) {
+        results.push(Math.floor(Math.random() * sides) + 1);
+    }
+    return results;
+}
 
 client.on('message_create', async (message) => {
 
+    /*console.log("----- MENSAJE DETECTADO -----");
+    console.log("Chat:", message.from);
+    console.log("Autor:", message.author);
+    console.log("Contenido:", message.body);
+    console.log("-----------------------------");*/
+
     const msg = message.body.toLowerCase().trim();
 
-    if (!msg.startsWith("!r")) return;
+    // COMANDO DADOS
+    if (msg.startsWith('!r')) {
 
-    let command = msg.replace("!r", "").trim();
+        console.log("Comando de dados detectado");
 
-    try {
+        let input = msg.replace('!r', '').trim();
 
-        // ventaja
-        if (command.endsWith("adv")) {
+        let adv = input.includes('adv');
+        let dis = input.includes('dsv');
 
-            command = command.replace("adv", "").trim();
+        input = input.replace('adv','').replace('dsv','');
 
-            const roll1 = new DiceRoll(command);
-            const roll2 = new DiceRoll(command);
+        const match = input.match(/(\d+)d(\d+)/);
 
-            const result1 = roll1.total;
-            const result2 = roll2.total;
-
-            const final = Math.max(result1, result2);
-
-            message.reply(
-`🎲 Ventaja
-Tirada 1: ${roll1.output}
-Tirada 2: ${roll2.output}
-
-Resultado final: ${final}`
-            );
-
-            return;
-        }
-        //cosas graciosas
-        if (command.startsWith("clocla")){
-        message.reply(`cool`);
-        return;
-        }
-        if (command.startsWith("hola")){
-        message.reply(`Hola como estás?`);
-        return;
-        }
-            
-
-        // desventaja
-        if (command.endsWith("dsv")) {
-
-            command = command.replace("dsv", "").trim();
-
-            const roll1 = new DiceRoll(command);
-            const roll2 = new DiceRoll(command);
-
-            const result1 = roll1.total;
-            const result2 = roll2.total;
-
-            const final = Math.min(result1, result2);
-
-            message.reply(
-`🎲 Desventaja
-Tirada 1: ${roll1.output}
-Tirada 2: ${roll2.output}
-
-Resultado final: ${final}`
-            );
-
+        if (!match) {
+            message.reply("Formato inválido. Ejemplo: !r 1d20");
             return;
         }
 
-        // tirada normal
-        const roll = new DiceRoll(command);
+        let count = parseInt(match[1]);
+        let sides = parseInt(match[2]);
 
-        message.reply(`🎲 ${roll.output}`);
+        if (adv || dis) {
+            count = 2;
+        }
 
-    } catch (err) {
+        const rolls = rollDice(count, sides);
 
-        message.reply(
-`Formato inválido.
+        let result;
 
-Ejemplos:
-!r 1d20
-!r 2d6+3
-!r 1d20adv
-!r 1d20dsv`
+        if (adv) {
+            result = Math.max(...rolls);
+        } else if (dis) {
+            result = Math.min(...rolls);
+        } else {
+            result = rolls.reduce((a,b)=>a+b,0);
+        }
+
+        await message.reply(
+            `🎲 Tiradas: ${rolls.join(', ')}\nResultado: ${result}`
         );
+    }
+
+    // COMANDO STICKER
+    if (msg === '!f') {
+
+        console.log("Comando de sticker detectado");
+
+        let targetMessage = message;
+
+        if (message.hasQuotedMsg) {
+            targetMessage = await message.getQuotedMessage();
+        }
+
+        if (!targetMessage.hasMedia) {
+            message.reply("Responde a una imagen con !f");
+            return;
+        }
+
+        const media = await targetMessage.downloadMedia();
+
+        await client.sendMessage(message.from, media, {
+            sendMediaAsSticker: true,
+            stickerAuthor: "Rolando",
+            stickerName: "Stickers bonitos"
+        });
     }
 
 });
