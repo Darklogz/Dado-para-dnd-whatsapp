@@ -105,7 +105,9 @@ client.on('message_create', async (message) => {
 
         const media = await targetMessage.downloadMedia();
 
-        await client.sendMessage(message.from, media, {
+        const chat = await message.getChat();
+
+        await chat.sendMessage(media, {
             sendMediaAsSticker: true,
             stickerAuthor: "Rolando",
             stickerName: "Stickers bonitos"
